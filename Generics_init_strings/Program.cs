@@ -94,6 +94,76 @@ public class Programm
 
         public IEnumerable<T> GetAll() => repo.Values;
 
+        public class Weapon
+        {
+            public string Name // I know logic is redundant, i train syntax
+            {
+                get;
+                init
+                {
+                    ArgumentException.ThrowIfNullOrWhiteSpace(value);
+                    field = value;
+                }
+            }
+            public int Damage
+            {
+                get;
+                private set =>
+                    field =
+                        value >= 0 ? value : throw new ArgumentException("Damage must be positive");
+            }
+            public int Durability
+            {
+                get;
+                private set =>
+                    field =
+                        value >= 0
+                            ? value
+                            : throw new ArgumentOutOfRangeException(
+                                "Durability can't be less than 0"
+                            );
+            }
+
+            public void Use(int amount)
+            {
+                if (amount <= 0)
+                {
+                    throw new ArgumentException("Using a thing should damage a thing, not heal it");
+                }
+                if (Durability - amount >= 0)
+                {
+                    this.Durability -= amount;
+                }
+                else
+                {
+                    throw new ArgumentOutOfRangeException("Durability can't be less than 0");
+                }
+            }
+
+            public Weapon(string name, int damage, int durability)
+            {
+                Name = name;
+                if (damage >= 0)
+                {
+                    Damage = damage;
+                }
+                else
+                {
+                    throw new ArgumentException("damage shouldn't be negative");
+                }
+                ;
+                if (!(durability == 0))
+                {
+                    Durability = durability;
+                }
+                else
+                {
+                    throw new ArgumentException("durability shouldn't be zero");
+                }
+                ;
+            }
+        }
+
         public string ExportInCsv()
         {
             var sb = new StringBuilder(repo.Count * 10);
